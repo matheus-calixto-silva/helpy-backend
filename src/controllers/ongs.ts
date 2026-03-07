@@ -1,55 +1,41 @@
-import { Router } from 'express';
+import { Router } from "express";
 
-import { createOng } from '@useCases/ongs/createOng';
-import { createOngEvent } from '@useCases/ongs/createOngEvent';
-import { getOngById } from '@useCases/ongs/getOngById';
-import { getOngEventById } from '@useCases/ongs/getOngEventById';
-import { listEventsByOng } from '@useCases/ongs/listEventsByOng';
-import { listOngs } from '@useCases/ongs/listOngs';
-import { removeOng } from '@useCases/ongs/removeOng';
-import { removeOngEvent } from '@useCases/ongs/removeOngEvent';
-import { updateOng } from '@useCases/ongs/updateOng';
-import { updateOngEvent } from '@useCases/ongs/updateOngEvent';
+import { uploadPhoto } from "@lib/uploadPhoto";
 
-import { uploadPhoto } from '@lib/uploadPhoto';
-import { auth } from '@middlewares/autheticationMiddleware';
+import { auth } from "@middlewares/autheticationMiddleware";
+
+import { createEvent } from "@useCases/organizations/createEvent";
+import { createOrganization } from "@useCases/organizations/createOrganization";
+import { getEventById } from "@useCases/organizations/getEventById";
+import { getOrganizationById } from "@useCases/organizations/getOrganizationById";
+import { listEventsByOrganization } from "@useCases/organizations/listEventsByOrganization";
+import { listOrganizations } from "@useCases/organizations/listOrganizations";
+import { removeEvent } from "@useCases/organizations/removeEvent";
+import { removeOrganization } from "@useCases/organizations/removeOrganization";
+import { updateEvent } from "@useCases/organizations/updateEvent";
+import { updateOrganization } from "@useCases/organizations/updateOrganization";
 
 export const ongsRouter = Router();
 
-ongsRouter.get('/ongs', auth, listOngs);
+ongsRouter.get("/ongs", auth, listOrganizations);
+ongsRouter.get("/ongs/:ongId", auth, getOrganizationById);
+ongsRouter.put("/ongs/:ongId", auth, updateOrganization);
+ongsRouter.delete("/ongs/:ongId", auth, removeOrganization);
 
-ongsRouter.get('/ongs/:ongId', auth, getOngById);
-
-ongsRouter.put('/ongs/:ongId', auth, updateOng);
-
-ongsRouter.get('/ongs/:ongId/events', auth, listEventsByOng);
-
-ongsRouter.patch(
-  '/ongs/:ongId/events',
+ongsRouter.get("/ongs/:ongId/events", auth, listEventsByOrganization);
+ongsRouter.post(
+  "/ongs/:ongId/events",
   auth,
-  uploadPhoto.single('photo'),
-  createOngEvent,
+  uploadPhoto.single("photo"),
+  createEvent,
 );
-
-ongsRouter.patch(
-  '/ongs/:ongId/events/:eventId/:action',
+ongsRouter.get("/ongs/:ongId/events/:eventId", auth, getEventById);
+ongsRouter.put(
+  "/ongs/:ongId/events/:eventId",
   auth,
-  uploadPhoto.single('photo'),
-  (req, res) => {
-    const action = req.params.action;
-
-    if (action === 'update') {
-      updateOngEvent(req, res);
-    } else if (action === 'delete') {
-      removeOngEvent(req, res);
-    } else {
-      res.status(400).json({ message: 'Invalid action' });
-    }
-  },
+  uploadPhoto.single("photo"),
+  updateEvent,
 );
+ongsRouter.delete("/ongs/:ongId/events/:eventId", auth, removeEvent);
 
-ongsRouter.get('/ongs/:ongId/events/:eventId', auth, getOngEventById);
-
-ongsRouter.post('/ongs', uploadPhoto.single('photo'), createOng);
-
-ongsRouter.delete('/ongs/:ongId', auth, removeOng);
+ongsRouter.post("/ongs", uploadPhoto.single("photo"), createOrganization);
