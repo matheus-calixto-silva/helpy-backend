@@ -1,46 +1,30 @@
-import 'dotenv/config';
-import { Request, Response } from 'express';
-
+import { env } from '@config/env';
+import { prisma } from '@lib/prisma';
+import { loginSchema } from '@schemas/user';
 import bcrypt from 'bcrypt';
+import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 
-import { Admin } from '@models/admin';
-import { Ong } from '@models/ong';
-import { User } from '@models/user';
-
-import { env } from '@config/env';
-
-import { IAdmin, IOng, IUser } from './../../types';
-
-export const loginUser = async (req: Request, res: Response) => {
-  const { username, password } = req.body;
-
-  const user: IAdmin | IOng | IUser | null =
-    (await User.findOne({ username })) ||
-    (await Ong.findOne({ username })) ||
-    (await Admin.findOne({ username }));
-  const passwordCorrect =
-    user === null
-      ? false
-      : await bcrypt.compare(password, user.passwordHash as string);
-
-  if (!(user && passwordCorrect)) {
-    return res.status(401).json({
-      error: 'invalid username or password',
-    });
+export const loginUser = async (req: Request, res: Response): Promise<Response> => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
   }
 
-  const userForToken = {
-    username: user.username,
-    id: user._id,
-    role: user.role,
-  };
+  const { email, password } = parsed.data;
 
-  const token = jwt.sign(userForToken, env.secretKey, {
-    expiresIn: 168 * 60 * 60,
-  });
+  const user = await prisma.user.findUnique({ where: { email } });
+  const passwordCorrect = user ? await bcrypt.compare(password, user.passwordHash) : false;
 
-  return res
-    .status(200)
-    .json({ token, id: user._id, username: user.username, role: user.role });
+  if (!user || !passwordCorrect) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+
+  const token = jwt.sign(
+    { id: user.id, username: user.username, role: user.role },
+    env.secretKey,
+    { expiresIn: '7d' },
+  );
+
+  return res.status(200).json({ token, id: user.id, username: user.username, role: user.role });
 };
