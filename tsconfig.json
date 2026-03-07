@@ -10,18 +10,17 @@
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "baseUrl": "./src",
     "paths": {
-      "@config/*": ["./config/*"],
-      "@controllers/*": ["./controllers/*"],
-      "@lib/*": ["./lib/*"],
-      "@models/*": ["./models/*"],
-      "@middlewares/*": ["./middlewares/*"],
-      "@useCases/*": ["./useCases/*"],
-      "@utils/*": ["./utils/*"],
+      "@config/*": ["./src/config/*"],
+      "@controllers/*": ["./src/controllers/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@models/*": ["./src/models/*"],
+      "@middlewares/*": ["./src/middlewares/*"],
+      "@useCases/*": ["./src/useCases/*"],
+      "@utils/*": ["./src/utils/*"]
     }
   },
   "ts-node": {
     "require": ["tsconfig-paths/register"]
-},
+  }
 }
