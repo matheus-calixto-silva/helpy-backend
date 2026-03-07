@@ -1,37 +1,29 @@
+import { genNewPasswordHash } from '@lib/genNewPasswordHash';
+import { prisma } from '@lib/prisma';
+import { updateAdminSchema } from '@schemas/user';
+import { Role } from '@prisma/client';
 import { Request, Response } from 'express';
 
-import { Admin } from '@models/admin';
-import { IAdmin } from './../../types';
-
-import { genNewPasswordHash } from '@lib/genNewPasswordHash';
-
-export const updateAdmin = async (req: Request, res: Response) => {
+export const updateAdmin = async (req: Request, res: Response): Promise<Response> => {
   const { adminId } = req.params;
-  const updates: IAdmin = req.body;
-  let obj = {};
 
-  if (updates) {
-    if (updates.password) {
-      const newPasswordHash = await genNewPasswordHash(updates.password);
-      updates.passwordHash = newPasswordHash;
-
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { password, ...withoutPassword } = updates;
-      obj = { ...withoutPassword };
-
-      const updatedAdminWithPassword = await Admin.findByIdAndUpdate(
-        adminId,
-        obj,
-        { new: true },
-      );
-      return res.status(200).json(updatedAdminWithPassword);
-    }
-
-    const updatedAdmin = await Admin.findByIdAndUpdate(adminId, updates, {
-      new: true,
-    });
-    return res.status(200).json(updatedAdmin);
+  const parsed = updateAdminSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
   }
 
-  return res.status(404).send({ error: 'Admin not found' });
+  const admin = await prisma.user.findFirst({ where: { id: adminId, role: Role.ADMIN } });
+  if (!admin) {
+    return res.status(404).json({ error: 'Admin not found' });
+  }
+
+  const { password, ...data } = parsed.data;
+  const passwordHash = password ? await genNewPasswordHash(password) : undefined;
+
+  const updated = await prisma.user.update({
+    where: { id: adminId },
+    data: { ...data, ...(passwordHash && { passwordHash }) },
+  });
+
+  return res.status(200).json(updated);
 };

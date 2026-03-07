@@ -1,39 +1,30 @@
+import { genNewPasswordHash } from '@lib/genNewPasswordHash';
+import { prisma } from '@lib/prisma';
+import { createAdminSchema } from '@schemas/user';
+import { Role } from '@prisma/client';
 import { Request, Response } from 'express';
 
-import { Admin } from '@models/admin';
-
-import { genNewPasswordHash } from '@lib/genNewPasswordHash';
-
-export const createAdmin = async (req: Request, res: Response) => {
+export const createAdmin = async (req: Request, res: Response): Promise<Response> => {
   const profilePic = req.file?.filename;
-  const { firstname, lastname, username, email, password, phone } = req.body;
 
-  const existingAdmin = await Admin.findOne({ username });
+  const parsed = createAdminSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
+  }
 
-  if (existingAdmin) {
-    return res.status(400).json({
-      error: 'username must be unique',
-    });
+  const { password, ...data } = parsed.data;
+
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ username: data.username }, { email: data.email }] },
+  });
+  if (existing) {
+    return res.status(400).json({ error: 'Username or email already in use' });
   }
 
   const passwordHash = await genNewPasswordHash(password);
-
-  const admin = await Admin.create({
-    firstname,
-    lastname,
-    username,
-    profilePic,
-    email,
-    passwordHash,
-    phone,
-    role: 'admin',
+  const admin = await prisma.user.create({
+    data: { ...data, passwordHash, profilePic, role: Role.ADMIN },
   });
 
-  if (admin) {
-    const createdAdmin = await Admin.findById(admin._id.toString());
-
-    return res.status(201).json(createdAdmin);
-  }
-
-  return res.status(500).json({ error: 'Unable to create admin' });
+  return res.status(201).json(admin);
 };
