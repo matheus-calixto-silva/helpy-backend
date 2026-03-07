@@ -17,6 +17,7 @@
       "@models/*": ["./src/models/*"],
       "@middlewares/*": ["./src/middlewares/*"],
       "@useCases/*": ["./src/useCases/*"],
+      "@schemas/*": ["./src/schemas/*"],
       "@utils/*": ["./src/utils/*"]
     }
   },
