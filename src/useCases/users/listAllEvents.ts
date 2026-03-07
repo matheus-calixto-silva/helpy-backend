@@ -1,29 +1,21 @@
+import { prisma } from '@lib/prisma';
 import { Request, Response } from 'express';
-import { Types } from 'mongoose';
 
-import { Ong } from '@models/ong';
+const eventInclude = {
+  requiredSkills: { include: { skill: { include: { category: true } } } },
+  volunteers: { include: { user: true } },
+  organization: true,
+} as const;
 
-export const listAllEvents = async (_req: Request, res: Response) => {
-  const ongs = await Ong.find().populate({
-    path: 'events',
-    populate: [
-      { path: 'requiredSkills', populate: { path: 'category' } },
-      { path: 'volunteers' },
-    ],
+export const listAllEvents = async (_req: Request, res: Response): Promise<Response> => {
+  const events = await prisma.event.findMany({
+    include: eventInclude,
+    orderBy: { date: 'asc' },
   });
 
-  if (ongs) {
-    const allEvents = ongs.reduce((acc: Types.ObjectId[], ong) => {
-      if (ong.events && ong.events.length > 0) {
-        acc.push(...ong.events);
-      }
-      return acc;
-    }, []);
-
-    return res.status(200).json(allEvents);
+  if (events.length === 0) {
+    return res.status(204).send();
   }
 
-  return res
-    .status(500)
-    .json({ error: 'Failed to fetch events from all ONGs.' });
+  return res.status(200).json(events);
 };
