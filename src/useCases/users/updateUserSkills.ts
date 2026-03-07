@@ -1,42 +1,30 @@
+import { prisma } from '@lib/prisma';
+import { updateUserSkillsSchema } from '@schemas/user';
 import { Request, Response } from 'express';
 
-import { User } from '@models/user';
+const userInclude = {
+  skills: { include: { skill: { include: { category: true } } } },
+} as const;
 
-export const updateUserSkills = async (req: Request, res: Response) => {
-  // #swagger.tags = ['User']
-  // #swagger.description = 'Endpoint para atualizar as skills de um usuário.'
-  // #swagger.parameters['userId'] = { description: 'ID do usuário.' }
-
+export const updateUserSkills = async (req: Request, res: Response): Promise<Response> => {
   const { userId } = req.params;
-  const { skills } = req.body;
-  const user = await User.findById(userId);
-  const parsedSkills = skills
-    .split(',')
-    .filter(Boolean)
-    .map((skillId: string) => {
-      return { skill: skillId };
-    });
 
-  if (user) {
-    const updatedSkills = [...user.skills, ...parsedSkills];
+  const parsed = updateUserSkillsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
+  }
 
-    await User.findByIdAndUpdate(
-      userId,
-      { skills: updatedSkills },
-      { new: true },
-    );
-
-    const populatedUser = await User.findById(userId).populate({
-      path: 'skills.skill',
-      populate: {
-        path: 'category',
-      },
-    });
-
-    // #swagger.responses[200] = { description: 'Skills do usuário atualizados' }
-    return res.status(200).json(populatedUser);
-  } else {
-    // #swagger.responses[404] = { description: 'Usuário não encontrado' }
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
     return res.status(404).json({ error: 'User not found' });
   }
+
+  await prisma.userSkill.deleteMany({ where: { userId } });
+  await prisma.userSkill.createMany({
+    data: parsed.data.skillIds.map((skillId) => ({ userId, skillId })),
+    skipDuplicates: true,
+  });
+
+  const updated = await prisma.user.findUnique({ where: { id: userId }, include: userInclude });
+  return res.status(200).json(updated);
 };
