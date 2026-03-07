@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: helpy_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: helpy
+      POSTGRES_PASSWORD: helpy
+      POSTGRES_DB: helpy_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - helpy_db_data:/var/lib/postgresql/data
+
+volumes:
+  helpy_db_data:
