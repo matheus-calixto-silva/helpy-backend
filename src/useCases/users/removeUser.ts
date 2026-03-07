@@ -1,25 +1,21 @@
+import { prisma } from '@lib/prisma';
+import { removePhoto } from '@utils/removePhoto';
+import { Role } from '@prisma/client';
 import { Request, Response } from 'express';
 
-import { User } from '@models/user';
-import { removePhoto } from '@utils/removePhoto';
-
-export const removeUser = async (req: Request, res: Response) => {
-  // #swagger.tags = ['User']
-  // #swagger.description = 'Endpoint para remove um usuário.'
-  // #swagger.parameters['userId'] = { description: 'ID do usuário.' }
-
+export const removeUser = async (req: Request, res: Response): Promise<Response> => {
   const { userId } = req.params;
 
-  const user = await User.findById(userId);
-  await User.findByIdAndDelete(userId);
-
-  if (user) {
-    removePhoto(user.profilePic);
-
-    // #swagger.responses[204] = { description: 'Usuário removido' }
-    return res.sendStatus(204);
+  const user = await prisma.user.findFirst({ where: { id: userId, role: Role.USER } });
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
   }
 
-  // #swagger.responses[404] = { description: 'Usuário não encontrado' }
-  return res.status(404).send({ error: 'User not found' });
+  await prisma.user.delete({ where: { id: userId } });
+
+  if (user.profilePic) {
+    removePhoto(user.profilePic);
+  }
+
+  return res.status(204).send();
 };

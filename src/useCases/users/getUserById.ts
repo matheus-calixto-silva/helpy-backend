@@ -1,28 +1,22 @@
+import { prisma } from '@lib/prisma';
+import { Role } from '@prisma/client';
 import { Request, Response } from 'express';
 
-import { User } from '@models/user';
+const userInclude = {
+  skills: { include: { skill: { include: { category: true } } } },
+} as const;
 
-export const getUserById = async (req: Request, res: Response) => {
-  // #swagger.tags = ['User']
-  // #swagger.description = 'Endpoint para obter um usuário.'
-  // #swagger.parameters['userId'] = { description: 'ID do usuário.' }
-
+export const getUserById = async (req: Request, res: Response): Promise<Response> => {
   const { userId } = req.params;
-  const user = await User.findById(userId).populate({
-    path: 'skills.skill',
-    populate: {
-      path: 'category',
-    },
+
+  const user = await prisma.user.findFirst({
+    where: { id: userId, role: Role.USER },
+    include: userInclude,
   });
 
-  if (user) {
-    /* #swagger.responses[200] = {
-       schema: { $ref: "#/definitions/User" },
-       description: 'Usuário encontrado'
-} */
-    return res.status(200).json(user);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
   }
 
-  // #swagger.responses[404] = { description: 'Usuário não encontrado' }
-  return res.status(404).send({ error: 'User not found' });
+  return res.status(200).json(user);
 };

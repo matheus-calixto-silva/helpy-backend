@@ -1,50 +1,30 @@
+import { genNewPasswordHash } from '@lib/genNewPasswordHash';
+import { prisma } from '@lib/prisma';
+import { updateUserSchema } from '@schemas/user';
+import { Role } from '@prisma/client';
 import { Request, Response } from 'express';
 
-import { User } from '@models/user';
-import { IUser } from '../../types';
-
-import { genNewPasswordHash } from '@lib/genNewPasswordHash';
-
-export const updateUser = async (req: Request, res: Response) => {
-  // #swagger.tags = ['User']
-  // #swagger.description = 'Endpoint para atualizar um usuário.'
-  // #swagger.parameters['userId'] = { description: 'ID do usuário.' }
-
+export const updateUser = async (req: Request, res: Response): Promise<Response> => {
   const { userId } = req.params;
-  const updates: IUser = req.body;
-  let obj = {};
 
-  if (updates) {
-    if (updates.password) {
-      const newPasswordHash = await genNewPasswordHash(updates.password);
-      updates.passwordHash = newPasswordHash;
-
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { password, ...withoutPassword } = updates;
-      obj = { ...withoutPassword };
-
-      const updatedUserWithPassword = await User.findByIdAndUpdate(
-        userId,
-        obj,
-        { new: true },
-      );
-      /* #swagger.responses[200] = {
-          schema: { $ref: "#/definitions/User" },
-          description: 'Usuário atualizado'
-        } */
-      return res.status(200).json(updatedUserWithPassword);
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(userId, updates, {
-      new: true,
-    });
-    /* #swagger.responses[200] = {
-        schema: { $ref: "#/definitions/UpdatedUser" },
-        description: 'Usuário atualizado'
-      } */
-    return res.status(200).json(updatedUser);
+  const parsed = updateUserSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
   }
 
-  // #swagger.responses[404] = { description: 'Usuário não encontrado' }
-  return res.status(404).send({ error: 'User not found' });
+  const user = await prisma.user.findFirst({ where: { id: userId, role: Role.USER } });
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  const { password, ...data } = parsed.data;
+  const passwordHash = password ? await genNewPasswordHash(password) : undefined;
+
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { ...data, ...(passwordHash && { passwordHash }) },
+    include: { skills: { include: { skill: { include: { category: true } } } } },
+  });
+
+  return res.status(200).json(updated);
 };

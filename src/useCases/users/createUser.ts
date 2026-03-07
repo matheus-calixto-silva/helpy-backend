@@ -1,51 +1,45 @@
+import { genNewPasswordHash } from '@lib/genNewPasswordHash';
+import { prisma } from '@lib/prisma';
+import { createUserSchema } from '@schemas/user';
+import { Role } from '@prisma/client';
 import { Request, Response } from 'express';
 
-import bcrypt from 'bcrypt';
+const userInclude = {
+  skills: { include: { skill: { include: { category: true } } } },
+} as const;
 
-import { User } from '@models/user';
-
-export const createUser = async (req: Request, res: Response) => {
-  // #swagger.tags = ['User']
-  // #swagger.description = 'Endpoint para criar um usuário.'
-
+export const createUser = async (req: Request, res: Response): Promise<Response> => {
   const profilePic = req.file?.filename;
-  const { firstname, lastname, username, email, password, phone, skills } =
-    req.body;
-  const parsedSkills = JSON.parse(skills);
 
-  const existingUser = await User.findOne({ username });
-
-  if (existingUser) {
-    return res.status(400).json({
-      error: 'username must be unique',
-    });
+  const parsed = createUserSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
   }
 
-  const saltRounds = 10;
-  const passwordHash = await bcrypt.hash(password, saltRounds);
+  const { password, ...data } = parsed.data;
 
-  const user = await User.create({
-    firstname,
-    lastname,
-    username,
-    profilePic,
-    email,
-    passwordHash,
-    phone,
-    skills: parsedSkills,
-    role: 'user',
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ username: data.username }, { email: data.email }] },
+  });
+  if (existing) {
+    return res.status(400).json({ error: 'Username or email already in use' });
+  }
+
+  const passwordHash = await genNewPasswordHash(password);
+  const skillIds: string[] = Array.isArray(req.body.skillIds) ? req.body.skillIds : [];
+
+  const user = await prisma.user.create({
+    data: {
+      ...data,
+      passwordHash,
+      profilePic,
+      role: Role.USER,
+      skills: {
+        create: skillIds.map((skillId) => ({ skillId })),
+      },
+    },
+    include: userInclude,
   });
 
-  if (user) {
-    const createdUser = await User.findById(user._id.toString()).populate({
-      path: 'skills.skill',
-      populate: {
-        path: 'category',
-      },
-    });
-
-    return res.status(201).json(createdUser);
-  }
-
-  return res.status(500).json({ error: 'Unable to create user' });
+  return res.status(201).json(user);
 };
