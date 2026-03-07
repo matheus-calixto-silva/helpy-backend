@@ -1,11 +1,13 @@
 import { NextFunction, Request, Response } from 'express';
-import { verify } from 'jsonwebtoken';
+import { JwtPayload, verify } from 'jsonwebtoken';
 
-import { ICustomRequest } from '../types';
+export interface ICustomRequest extends Request {
+  token: string | JwtPayload;
+}
 
 const secret = process.env.SECRET as string;
 
-const getTokenFrom = (request: Request) => {
+const getTokenFrom = (request: Request): string | null => {
   const authorization = request.headers.authorization;
   if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
     return authorization.substring(7);
@@ -18,27 +20,27 @@ const authenticate = (
   res: Response,
   next: NextFunction,
   role?: string,
-) => {
+): Response | void => {
   const token = getTokenFrom(req);
 
   if (!token) {
-    return res.status(401).send({ error: 'No token provided' });
+    return res.status(401).json({ error: 'No token provided' });
   }
 
   const decoded = verify(token, secret) as { role?: string };
 
   if (role && decoded.role !== role) {
-    return res.status(403).send({ error: `Unauthorized, you are not ${role}` });
+    return res.status(403).json({ error: `Unauthorized, you are not ${role}` });
   }
 
   (req as ICustomRequest).token = decoded;
   return next();
 };
 
-export const auth = (req: Request, res: Response, next: NextFunction) => {
-  authenticate(req, res, next);
+export const auth = (req: Request, res: Response, next: NextFunction): Response | void => {
+  return authenticate(req, res, next);
 };
 
-export const authAdmin = (req: Request, res: Response, next: NextFunction) => {
-  authenticate(req, res, next, 'admin');
+export const authAdmin = (req: Request, res: Response, next: NextFunction): Response | void => {
+  return authenticate(req, res, next, 'ADMIN');
 };
