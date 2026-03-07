@@ -1,13 +1,12 @@
+import { prisma } from '@lib/prisma';
 import { Request, Response } from 'express';
 
-import { Category } from '@models/category';
+export const listCategories = async (_req: Request, res: Response): Promise<Response> => {
+  const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } });
 
-export const listCategories = async (_req: Request, res: Response) => {
-  const categories = await Category.find();
-
-  if (categories) {
-    return res.status(200).json(categories);
+  if (categories.length === 0) {
+    return res.status(204).send();
   }
 
-  return res.status(204).send('No categories found.');
+  return res.status(200).json(categories);
 };

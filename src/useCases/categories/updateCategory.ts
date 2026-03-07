@@ -1,20 +1,20 @@
+import { prisma } from '@lib/prisma';
+import { updateCategorySchema } from '@schemas/category';
 import { Request, Response } from 'express';
 
-import { Category } from '@models/category';
-
-export const updateCategory = async (req: Request, res: Response) => {
+export const updateCategory = async (req: Request, res: Response): Promise<Response> => {
   const { categoryId } = req.params;
-  const updates = req.body;
 
-  const updatedCategory = await Category.findByIdAndUpdate(
-    categoryId,
-    updates,
-    { new: true },
-  );
-
-  if (updatedCategory) {
-    return res.status(200).json(updatedCategory);
+  const parsed = updateCategorySchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
   }
 
-  return res.status(404).send({ error: 'Category not found' });
+  const category = await prisma.category.findUnique({ where: { id: categoryId } });
+  if (!category) {
+    return res.status(404).json({ error: 'Category not found' });
+  }
+
+  const updated = await prisma.category.update({ where: { id: categoryId }, data: parsed.data });
+  return res.status(200).json(updated);
 };

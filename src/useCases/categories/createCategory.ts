@@ -1,14 +1,13 @@
+import { prisma } from '@lib/prisma';
+import { createCategorySchema } from '@schemas/category';
 import { Request, Response } from 'express';
 
-import { Category } from '@models/category';
-
-export const createCategory = async (req: Request, res: Response) => {
-  const { name, description } = req.body;
-  const category = await Category.create({ name, description });
-
-  if (category) {
-    res.status(201).json(category);
+export const createCategory = async (req: Request, res: Response): Promise<Response> => {
+  const parsed = createCategorySchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
   }
 
-  res.status(500).json({ error: 'Unable to create category' });
+  const category = await prisma.category.create({ data: parsed.data });
+  return res.status(201).json(category);
 };
