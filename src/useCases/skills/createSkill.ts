@@ -1,14 +1,16 @@
+import { prisma } from '@lib/prisma';
+import { createSkillSchema } from '@schemas/skill';
 import { Request, Response } from 'express';
 
-import { Skill } from '@models/skill';
-
-export const createSkill = async (req: Request, res: Response) => {
-  const { name, category } = req.body;
-  const skill = await Skill.create({ name, category });
-
-  if (skill) {
-    return res.status(201).json(skill);
+export const createSkill = async (req: Request, res: Response): Promise<Response> => {
+  const parsed = createSkillSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten() });
   }
 
-  return res.status(500).json({ error: 'Unable to create skill' });
+  const skill = await prisma.skill.create({
+    data: parsed.data,
+    include: { category: true },
+  });
+  return res.status(201).json(skill);
 };

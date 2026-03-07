@@ -1,11 +1,14 @@
+import { prisma } from '@lib/prisma';
 import { Request, Response } from 'express';
 
-import { Skill } from '@models/skill';
-
-export const removeSkill = async (req: Request, res: Response) => {
+export const removeSkill = async (req: Request, res: Response): Promise<Response> => {
   const { skillId } = req.params;
 
-  await Skill.findByIdAndDelete(skillId);
+  const skill = await prisma.skill.findUnique({ where: { id: skillId } });
+  if (!skill) {
+    return res.status(404).json({ error: 'Skill not found' });
+  }
 
+  await prisma.skill.delete({ where: { id: skillId } });
   return res.status(204).send();
 };

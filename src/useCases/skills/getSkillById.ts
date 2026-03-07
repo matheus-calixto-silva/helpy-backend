@@ -1,14 +1,16 @@
+import { prisma } from '@lib/prisma';
 import { Request, Response } from 'express';
 
-import { Skill } from '@models/skill';
-
-export const getSkillById = async (req: Request, res: Response) => {
+export const getSkillById = async (req: Request, res: Response): Promise<Response> => {
   const { skillId } = req.params;
-  const skill = await Skill.findById(skillId).populate('category');
+  const skill = await prisma.skill.findUnique({
+    where: { id: skillId },
+    include: { category: true },
+  });
 
-  if (skill) {
-    return res.status(200).json(skill);
+  if (!skill) {
+    return res.status(404).json({ error: 'Skill not found' });
   }
 
-  return res.status(404).send({ error: 'Error: Skill not found' });
+  return res.status(200).json(skill);
 };
