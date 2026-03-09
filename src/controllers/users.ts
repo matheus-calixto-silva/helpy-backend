@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { getOngEventById } from '@useCases/ongs/getOngEventById';
+import { getEventById } from '@useCases/organizations/getEventById';
 import { addUserToEvent } from '@useCases/users/addUserToEvent';
 import { createUser } from '@useCases/users/createUser';
 import { getUserById } from '@useCases/users/getUserById';
@@ -19,7 +19,7 @@ usersRouter.get('/users', auth, listUsers);
 
 usersRouter.get('/users/events/all', auth, listAllEvents);
 
-usersRouter.get('/users/events/:eventId', auth, getOngEventById);
+usersRouter.get('/users/events/:eventId', auth, getEventById);
 
 usersRouter.post('/users', uploadPhoto.single('photo'), createUser);
 
