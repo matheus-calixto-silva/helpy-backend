@@ -3,13 +3,13 @@ import swaggerAutogen from 'swagger-autogen';
 import { env } from '@config/env';
 
 const outputFile = './swagger_output.json';
-const endpointsFiles = ['@controllers/**/*.ts'];
+const endpointsFiles = ['./src/controllers/*.ts'];
 
 const doc = {
   info: {
-    version: '1.0.0',
+    version: '2.0.0',
     title: 'Helpy API Documentation',
-    description: 'Helpy REST API Documentation',
+    description: 'Helpy REST API — connecting NGOs, volunteers and events.',
   },
   host: `localhost:${env.port}`,
   basePath: '/',
@@ -25,101 +25,186 @@ const doc = {
   },
   security: [{ bearerAuth: [] }],
   definitions: {
+    // ── Response models ──────────────────────────────────────────────────────
+    Category: {
+      id: 'clh3q2x0k0000qzrmn9p4c7f',
+      name: 'Programação',
+      description: 'Habilidades de desenvolvimento de software',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    },
+    Skill: {
+      id: 'clh3q2x0k0001qzrmn9p4c7g',
+      name: 'Desenvolvimento React',
+      categoryId: 'clh3q2x0k0000qzrmn9p4c7f',
+      category: { $ref: '#/definitions/Category' },
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    },
     User: {
-      _id: '63e52122b00d0c03dfc5304d',
-      firstname: 'Jhon',
+      id: 'clh3q2x0k0002qzrmn9p4c7h',
+      firstname: 'John',
       lastname: 'Doe',
       username: 'john_doe',
       email: 'john_doe@mail.com',
-      phone: '5581988888888',
-      skills: [
-        {
-          skill: {
-            _id: '6419f3540d17fe8c1b530ab6',
-            name: 'Desenvolvimento React',
-            category: {
-              _id: '6419f19a0d17fe8c1b530aa8',
-              name: 'Programação',
-              description:
-                'Habilidades relacionadas a desenvolvimento de software',
-              created_at: '2023-03-21T18:04:10.044Z',
-              updated_at: '2023-03-21T18:04:10.044Z',
-            },
-            created_at: '2023-03-21T18:11:32.357Z',
-            updated_at: '2023-03-21T18:11:32.357Z',
-          },
-          _id: '6424915edd50adc8b28f4dd7',
-        },
-      ],
-      created_at: '2023-03-29T19:28:31.002Z',
-      updated_at: '2023-03-29T19:28:31.002Z',
+      phone: '11999999999',
+      profilePic: null,
+      role: 'USER',
+      skills: [],
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
     },
-    UpdatedUser: {
-      _id: '63e52122b00d0c03dfc5304d',
-      firstname: 'Jack',
+    Organization: {
+      id: 'clh3q2x0k0003qzrmn9p4c7i',
+      userId: 'clh3q2x0k0002qzrmn9p4c7h',
+      name: 'Helpy NGO',
+      address: 'Rua das Flores, 123, Recife - PE',
+      cnpj: '12.345.678/0001-90',
+      maxEvents: 10,
+      user: { $ref: '#/definitions/User' },
+      events: [],
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    },
+    Event: {
+      id: 'clh3q2x0k0004qzrmn9p4c7j',
+      organizationId: 'clh3q2x0k0003qzrmn9p4c7i',
+      name: 'Hackathon Social 2024',
+      description: 'Evento de tecnologia para impacto social',
+      date: '2024-06-01T09:00:00.000Z',
+      street: 'Av. Boa Viagem',
+      city: 'Recife',
+      uf: 'PE',
+      latitude: '-8.1127',
+      longitude: '-34.8953',
+      maxVolunteers: 50,
+      eventPic: null,
+      requiredSkills: [],
+      volunteers: [],
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    },
+    LoginResponse: {
+      token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+      id: 'clh3q2x0k0002qzrmn9p4c7h',
+      username: 'john_doe',
+      role: 'USER',
+    },
+
+    // ── Request bodies ────────────────────────────────────────────────────────
+    LoginBody: {
+      $email: 'john_doe@mail.com',
+      $password: 'secret123',
+    },
+    CreateUserBody: {
+      $firstname: 'John',
+      $lastname: 'Doe',
+      $username: 'john_doe',
+      $email: 'john_doe@mail.com',
+      $phone: '11999999999',
+      $password: 'secret123',
+      profilePic: 'photo.jpg',
+      skillIds: ['clh3q2x0k0001qzrmn9p4c7g'],
+    },
+    UpdateUserBody: {
+      firstname: 'John',
       lastname: 'Doe',
-      username: 'jack_doe',
-      email: 'jack_doe@mail.com',
-      phone: '5581988888888',
-      skills: [
-        {
-          skill: {
-            _id: '6419f3540d17fe8c1b530ab6',
-            name: 'Desenvolvimento React',
-            category: {
-              _id: '6419f19a0d17fe8c1b530aa8',
-              name: 'Programação',
-              description:
-                'Habilidades relacionadas a desenvolvimento de software',
-              created_at: '2023-03-21T18:04:10.044Z',
-              updated_at: '2023-03-21T18:04:10.044Z',
-            },
-            created_at: '2023-03-21T18:11:32.357Z',
-            updated_at: '2023-03-21T18:11:32.357Z',
-          },
-          _id: '6424915edd50adc8b28f4dd7',
-        },
-      ],
-      created_at: '2023-03-29T19:28:31.002Z',
-      updated_at: '2023-03-29T19:28:31.002Z',
+      username: 'john_doe',
+      email: 'john_doe@mail.com',
+      phone: '11999999999',
+      password: 'newpassword123',
+      profilePic: 'photo.jpg',
     },
-    UserUpdatedSkills: {
-      skills: [
-        {
-          skill: {
-            _id: '6419f3670d17fe8c1b530aba',
-            name: 'Desenvolvimento NodeJs',
-            category: {
-              _id: '6419f19a0d17fe8c1b530aa8',
-              name: 'Programação',
-              description:
-                'Habilidades relacionadas a desenvolvimento de software',
-              created_at: '2023-03-21T18: 04: 10.044Z',
-              updated_at: '2023-03-21T18: 04: 10.044Z',
-            },
-            created_at: '2023-03-21T18: 11: 51.401Z',
-            updated_at: '2023-03-21T18: 11: 51.401Z',
-          },
-          _id: '642c6089b725de9847f41a8c',
-        },
-        {
-          skill: {
-            _id: '6419f3540d17fe8c1b530ab7',
-            name: 'Desenvolvimento React',
-            category: {
-              _id: '6419f19a0d17fe8c1b530aa9',
-              name: 'Programação',
-              description:
-                'Habilidades relacionadas a desenvolvimento de software',
-              created_at: '2023-03-21T18: 04: 10.044Z',
-              updated_at: '2023-03-21T18: 04: 10.044Z',
-            },
-            created_at: '2023-03-21T18: 11: 32.358Z',
-            updated_at: '2023-03-21T18: 11: 32.358Z',
-          },
-          _id: '6427876941022d82f3aa8754',
-        },
-      ],
+    UpdateUserSkillsBody: {
+      $skillIds: ['clh3q2x0k0001qzrmn9p4c7g'],
+    },
+    CreateOrganizationBody: {
+      $firstname: 'Jane',
+      $lastname: 'Smith',
+      $username: 'helpy_ngo',
+      $email: 'contact@helpyngo.org',
+      $phone: '8133334444',
+      $password: 'secret123',
+      profilePic: 'photo.jpg',
+      $name: 'Helpy NGO',
+      $address: 'Rua das Flores, 123, Recife - PE',
+      $cnpj: '12.345.678/0001-90',
+      $maxEvents: 10,
+    },
+    UpdateOrganizationBody: {
+      firstname: 'Jane',
+      lastname: 'Smith',
+      username: 'helpy_ngo',
+      email: 'contact@helpyngo.org',
+      phone: '8133334444',
+      name: 'Helpy NGO',
+      address: 'Rua das Flores, 123, Recife - PE',
+      cnpj: '12.345.678/0001-90',
+      maxEvents: 10,
+    },
+    CreateEventBody: {
+      $name: 'Hackathon Social 2024',
+      $description: 'Evento de tecnologia para impacto social',
+      $date: '2024-06-01T09:00:00.000Z',
+      $street: 'Av. Boa Viagem',
+      $city: 'Recife',
+      $uf: 'PE',
+      $latitude: '-8.1127',
+      $longitude: '-34.8953',
+      $maxVolunteers: 50,
+      skillIds: ['clh3q2x0k0001qzrmn9p4c7g'],
+    },
+    UpdateEventBody: {
+      name: 'Hackathon Social 2024',
+      description: 'Evento de tecnologia para impacto social',
+      date: '2024-06-01T09:00:00.000Z',
+      street: 'Av. Boa Viagem',
+      city: 'Recife',
+      uf: 'PE',
+      latitude: '-8.1127',
+      longitude: '-34.8953',
+      maxVolunteers: 50,
+      skillIds: ['clh3q2x0k0001qzrmn9p4c7g'],
+    },
+    CreateSkillBody: {
+      $name: 'Desenvolvimento React',
+      categoryId: 'clh3q2x0k0000qzrmn9p4c7f',
+    },
+    UpdateSkillBody: {
+      name: 'Desenvolvimento React',
+      categoryId: 'clh3q2x0k0000qzrmn9p4c7f',
+    },
+    CreateCategoryBody: {
+      $name: 'Programação',
+      $description: 'Habilidades de desenvolvimento de software',
+    },
+    UpdateCategoryBody: {
+      name: 'Programação',
+      description: 'Habilidades de desenvolvimento de software',
+    },
+    CreateAdminBody: {
+      $firstname: 'Admin',
+      $lastname: 'Helpy',
+      $username: 'admin_helpy',
+      $email: 'admin@helpy.com',
+      $phone: '11999999999',
+      $password: 'secret123',
+      profilePic: 'photo.jpg',
+    },
+    UpdateAdminBody: {
+      firstname: 'Admin',
+      lastname: 'Helpy',
+      username: 'admin_helpy',
+      email: 'admin@helpy.com',
+      phone: '11999999999',
+      password: 'newpassword123',
+      profilePic: 'photo.jpg',
+    },
+    SendResetEmailBody: {
+      $email: 'john_doe@mail.com',
+    },
+    ResetPasswordBody: {
+      $password: 'newpassword123',
     },
   },
 };

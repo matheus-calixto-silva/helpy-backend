@@ -1,9 +1,9 @@
 {
   "swagger": "2.0",
   "info": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "title": "Helpy API Documentation",
-    "description": "Helpy REST API Documentation"
+    "description": "Helpy REST API — connecting NGOs, volunteers and events."
   },
   "host": "localhost:3001",
   "basePath": "/",
@@ -26,750 +26,1412 @@
   "paths": {
     "/admins": {
       "get": {
+        "tags": [
+          "Admins"
+        ],
+        "summary": "List all admins (admin only)",
         "description": "",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          },
+          "204": {
+            "description": "No admins found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
+        "tags": [
+          "Admins"
+        ],
+        "summary": "Create a new admin (admin only)",
         "description": "",
+        "consumes": [
+          "multipart/form-data"
+        ],
         "parameters": [
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "firstname": {
-                  "example": "any"
-                },
-                "lastname": {
-                  "example": "any"
-                },
-                "username": {
-                  "example": "any"
-                },
-                "email": {
-                  "example": "any"
-                },
-                "password": {
-                  "example": "any"
-                },
-                "phone": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/CreateAdminBody"
             }
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Validation error"
+          },
+          "403": {
+            "description": "Forbidden — admin only"
+          },
+          "409": {
+            "description": "Email or username already in use"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/admins/{adminId}": {
       "get": {
+        "tags": [
+          "Admins"
+        ],
+        "summary": "Get admin by ID (admin only)",
         "description": "",
         "parameters": [
           {
             "name": "adminId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Admin CUID"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          },
+          "400": {
+            "description": "Invalid ID format"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Admin not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "put": {
+        "tags": [
+          "Admins"
+        ],
+        "summary": "Update admin (admin only)",
         "description": "",
         "parameters": [
           {
             "name": "adminId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Admin CUID"
           },
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "password": {
-                  "example": "any"
-                },
-                "passwordHash": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/UpdateAdminBody"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          },
+          "400": {
+            "description": "Validation error"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Admin not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "delete": {
+        "tags": [
+          "Admins"
+        ],
+        "summary": "Delete admin (admin only)",
         "description": "",
         "parameters": [
           {
             "name": "adminId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Admin CUID"
           }
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Admin deleted"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Admin not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/categories": {
       "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "List all categories",
         "description": "",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Category"
+            }
+          },
+          "204": {
+            "description": "No categories found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Create a new category (admin only)",
         "description": "",
         "parameters": [
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "example": "any"
-                },
-                "description": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/CreateCategoryBody"
             }
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/Category"
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden — admin only"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/categories/{categoryId}": {
       "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Get category by ID",
         "description": "",
         "parameters": [
           {
             "name": "categoryId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Category CUID"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "put": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "categoryId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Category"
+            }
+          },
+          "400": {
+            "description": "Invalid ID format"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Category not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
-      "delete": {
+      "put": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Update category (admin only)",
         "description": "",
         "parameters": [
           {
             "name": "categoryId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Category CUID"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateCategoryBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Category"
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Category not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Delete category (admin only)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Category CUID"
           }
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Category deleted"
           },
-          "401": {
-            "description": "Unauthorized"
+          "404": {
+            "description": "Category not found"
+          },
+          "409": {
+            "description": "Category has associated skills"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/login": {
       "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Authenticate user and return JWT token",
         "description": "",
         "parameters": [
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "username": {
-                  "example": "any"
-                },
-                "password": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/LoginBody"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            }
+          },
+          "400": {
+            "description": "Missing credentials"
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Invalid email or password"
           }
-        }
+        },
+        "security": []
       }
     },
-    "/ongs": {
+    "/organizations": {
       "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "List all organizations",
         "description": "",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Organization"
+            }
+          },
+          "204": {
+            "description": "No organizations found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Register a new organization",
         "description": "",
+        "consumes": [
+          "multipart/form-data"
+        ],
         "parameters": [
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "example": "any"
-                },
-                "username": {
-                  "example": "any"
-                },
-                "email": {
-                  "example": "any"
-                },
-                "password": {
-                  "example": "any"
-                },
-                "phone": {
-                  "example": "any"
-                },
-                "address": {
-                  "example": "any"
-                },
-                "cnpj": {
-                  "example": "any"
-                },
-                "maxEvents": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/CreateOrganizationBody"
             }
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/Organization"
+            }
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Validation error"
+          },
+          "409": {
+            "description": "Email, username or CNPJ already in use"
           }
-        }
+        },
+        "security": []
       }
     },
-    "/ongs/{ongId}": {
+    "/organizations/{ongId}": {
       "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Get organization by ID",
         "description": "",
         "parameters": [
           {
             "name": "ongId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Organization CUID"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Organization"
+            }
+          },
+          "400": {
+            "description": "Invalid ID format"
+          },
+          "404": {
+            "description": "Organization not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "put": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Update organization",
         "description": "",
         "parameters": [
           {
             "name": "ongId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Organization CUID"
           },
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "password": {
-                  "example": "any"
-                },
-                "passwordHash": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/UpdateOrganizationBody"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Organization"
+            }
+          },
+          "400": {
+            "description": "Validation error"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Organization not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Delete organization",
         "description": "",
         "parameters": [
           {
             "name": "ongId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Organization CUID"
           }
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Organization deleted"
+          },
+          "404": {
+            "description": "Organization not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
-    "/ongs/{ongId}/events": {
+    "/organizations/{ongId}/events": {
       "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "List all events of an organization",
         "description": "",
         "parameters": [
           {
             "name": "ongId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Organization CUID"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Event"
+            }
+          },
+          "204": {
+            "description": "No events found"
+          },
+          "404": {
+            "description": "Organization not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
-      "patch": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Create a new event for an organization",
+        "description": "",
+        "consumes": [
+          "multipart/form-data"
+        ],
+        "parameters": [
+          {
+            "name": "ongId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Organization CUID"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateEventBody"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/Event"
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "403": {
+            "description": "Max events limit reached"
+          },
+          "404": {
+            "description": "Organization not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/organizations/{ongId}/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Get event by ID",
         "description": "",
         "parameters": [
           {
             "name": "ongId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Organization CUID"
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Event CUID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Event"
+            }
+          },
+          "400": {
+            "description": "Invalid ID format"
+          },
+          "404": {
+            "description": "Event not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Update event",
+        "description": "",
+        "consumes": [
+          "multipart/form-data"
+        ],
+        "parameters": [
+          {
+            "name": "ongId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Organization CUID"
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Event CUID"
           },
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "example": "any"
-                },
-                "local": {
-                  "example": "any"
-                },
-                "date": {
-                  "example": "any"
-                },
-                "description": {
-                  "example": "any"
-                },
-                "requiredSkills": {
-                  "example": "any"
-                },
-                "maxVolunteers": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/UpdateEventBody"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Event"
+            }
+          },
+          "400": {
+            "description": "Validation error"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Event not found"
           }
-        }
-      }
-    },
-    "/ongs/{ongId}/events/{eventId}": {
-      "patch": {
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Delete event",
         "description": "",
         "parameters": [
           {
             "name": "ongId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Organization CUID"
           },
           {
             "name": "eventId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Event CUID"
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "Event deleted"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Event not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
-    "/ongs/{ongId}/events/{eventId}/{userId}": {
-      "patch": {
+    "/send-password-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Send password reset email",
         "description": "",
         "parameters": [
           {
-            "name": "ongId",
-            "in": "path",
+            "name": "body",
+            "in": "body",
             "required": true,
-            "type": "string"
-          },
-          {
-            "name": "eventId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "type": "string"
+            "schema": {
+              "$ref": "#/definitions/SendResetEmailBody"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Reset email sent successfully"
           },
-          "401": {
-            "description": "Unauthorized"
+          "400": {
+            "description": "Email is required"
           },
           "404": {
-            "description": "Not Found"
+            "description": "User not found"
           }
-        }
+        },
+        "security": []
+      }
+    },
+    "/reset-password/{token}": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Reset password using token from email",
+        "description": "",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "JWT reset token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ResetPasswordBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Password updated successfully"
+          },
+          "400": {
+            "description": "Token and new password are required"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "security": []
       }
     },
     "/skills": {
       "get": {
+        "tags": [
+          "Skills"
+        ],
+        "summary": "List all skills",
         "description": "",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Skill"
+            }
+          },
+          "204": {
+            "description": "No skills found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Create a new skill (admin only)",
         "description": "",
         "parameters": [
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "example": "any"
-                },
-                "category": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/CreateSkillBody"
             }
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/Skill"
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "403": {
+            "description": "Forbidden — admin only"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/skills/{skillId}": {
       "get": {
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Get skill by ID",
         "description": "",
         "parameters": [
           {
             "name": "skillId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Skill CUID"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "put": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "skillId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Skill"
+            }
+          },
+          "400": {
+            "description": "Invalid ID format"
           },
           "404": {
-            "description": "Not Found"
+            "description": "Skill not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
-      "delete": {
+      "put": {
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Update skill (admin only)",
         "description": "",
         "parameters": [
           {
             "name": "skillId",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Skill CUID"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateSkillBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Skill"
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Skill not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Delete skill (admin only)",
+        "description": "",
+        "parameters": [
+          {
+            "name": "skillId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Skill CUID"
           }
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Skill deleted"
+          },
+          "404": {
+            "description": "Skill not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/users": {
       "get": {
         "tags": [
-          "User"
+          "Users"
         ],
-        "description": "Endpoint para obter todos os usuários.",
+        "summary": "List all users",
+        "description": "",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          },
+          "204": {
+            "description": "No users found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "User"
+          "Users"
         ],
-        "description": "Endpoint para criar um usuário.",
+        "summary": "Register a new user (volunteer)",
+        "description": "",
+        "consumes": [
+          "multipart/form-data"
+        ],
         "parameters": [
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "firstname": {
-                  "example": "any"
-                },
-                "lastname": {
-                  "example": "any"
-                },
-                "username": {
-                  "example": "any"
-                },
-                "email": {
-                  "example": "any"
-                },
-                "password": {
-                  "example": "any"
-                },
-                "phone": {
-                  "example": "any"
-                },
-                "skills": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/CreateUserBody"
             }
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Validation error"
+          },
+          "409": {
+            "description": "Email or username already in use"
           }
-        }
+        },
+        "security": []
+      }
+    },
+    "/users/events/all": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "List all events available to volunteer",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Event"
+            }
+          },
+          "204": {
+            "description": "No events found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get event details by ID",
+        "description": "",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Event CUID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Event"
+            }
+          },
+          "400": {
+            "description": "Invalid ID format"
+          },
+          "404": {
+            "description": "Event not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/users/{userId}": {
       "get": {
         "tags": [
-          "User"
+          "Users"
         ],
-        "description": "Endpoint para obter um usuário.",
+        "summary": "Get user by ID",
+        "description": "",
         "parameters": [
           {
             "name": "userId",
             "in": "path",
             "required": true,
             "type": "string",
-            "description": "ID do usuário."
+            "description": "User CUID"
           }
         ],
         "responses": {
           "200": {
-            "description": "Usuário encontrado",
+            "description": "OK",
             "schema": {
               "$ref": "#/definitions/User"
             }
           },
+          "400": {
+            "description": "Invalid ID format"
+          },
           "404": {
-            "description": "Usuário não encontrado"
+            "description": "User not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
-      "patch": {
+      "put": {
         "tags": [
-          "User"
+          "Users"
         ],
-        "description": "Endpoint para atualizar as skills de um usuário.",
+        "summary": "Update user profile",
+        "description": "",
         "parameters": [
           {
             "name": "userId",
             "in": "path",
             "required": true,
             "type": "string",
-            "description": "ID do usuário."
+            "description": "User CUID"
           },
           {
             "name": "body",
             "in": "body",
+            "required": true,
             "schema": {
-              "type": "object",
-              "properties": {
-                "skills": {
-                  "example": "any"
-                }
-              }
+              "$ref": "#/definitions/UpdateUserBody"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          },
+          "400": {
+            "description": "Validation error"
           },
           "404": {
-            "description": "Not Found"
+            "description": "User not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
-      "delete": {
+      "patch": {
         "tags": [
-          "User"
+          "Users"
         ],
-        "description": "Endpoint para remove um usuário.",
+        "summary": "Replace user skill list",
+        "description": "",
         "parameters": [
           {
             "name": "userId",
             "in": "path",
             "required": true,
             "type": "string",
-            "description": "ID do usuário."
+            "description": "User CUID"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateUserSkillsBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          },
+          "400": {
+            "description": "Validation error — skillIds required"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Delete user",
+        "description": "",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "User CUID"
           }
         ],
         "responses": {
           "204": {
-            "description": "Usuário removido"
+            "description": "User deleted"
           },
           "404": {
-            "description": "Usuário não encontrado"
+            "description": "User not found"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/users/{userId}/events/{eventId}": {
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Register user as volunteer in an event",
+        "description": "",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "User CUID"
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Event CUID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Event"
+            }
+          },
+          "400": {
+            "description": "User already registered or event full"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "User or event not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     }
   },
   "definitions": {
+    "Category": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "clh3q2x0k0000qzrmn9p4c7f"
+        },
+        "name": {
+          "type": "string",
+          "example": "Programação"
+        },
+        "description": {
+          "type": "string",
+          "example": "Habilidades de desenvolvimento de software"
+        },
+        "createdAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        },
+        "updatedAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "Skill": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "clh3q2x0k0001qzrmn9p4c7g"
+        },
+        "name": {
+          "type": "string",
+          "example": "Desenvolvimento React"
+        },
+        "categoryId": {
+          "type": "string",
+          "example": "clh3q2x0k0000qzrmn9p4c7f"
+        },
+        "category": {
+          "$ref": "#/definitions/Category"
+        },
+        "createdAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        },
+        "updatedAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        }
+      }
+    },
     "User": {
       "type": "object",
       "properties": {
-        "_id": {
+        "id": {
           "type": "string",
-          "example": "63e52122b00d0c03dfc5304d"
+          "example": "clh3q2x0k0002qzrmn9p4c7h"
         },
         "firstname": {
           "type": "string",
-          "example": "Jhon"
+          "example": "John"
         },
         "lastname": {
           "type": "string",
@@ -785,75 +1447,648 @@
         },
         "phone": {
           "type": "string",
-          "example": "5581988888888"
+          "example": "11999999999"
+        },
+        "profilePic": {},
+        "role": {
+          "type": "string",
+          "example": "USER"
         },
         "skills": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "skill": {
-                "type": "object",
-                "properties": {
-                  "_id": {
-                    "type": "string",
-                    "example": "6419f3540d17fe8c1b530ab6"
-                  },
-                  "name": {
-                    "type": "string",
-                    "example": "Desenvolvimento React"
-                  },
-                  "category": {
-                    "type": "object",
-                    "properties": {
-                      "_id": {
-                        "type": "string",
-                        "example": "6419f19a0d17fe8c1b530aa8"
-                      },
-                      "name": {
-                        "type": "string",
-                        "example": "Programação"
-                      },
-                      "description": {
-                        "type": "string",
-                        "example": "Habilidades relacionadas a desenvolvimento de software"
-                      },
-                      "created_at": {
-                        "type": "string",
-                        "example": "2023-03-21T18:04:10.044Z"
-                      },
-                      "updated_at": {
-                        "type": "string",
-                        "example": "2023-03-21T18:04:10.044Z"
-                      }
-                    }
-                  },
-                  "created_at": {
-                    "type": "string",
-                    "example": "2023-03-21T18:11:32.357Z"
-                  },
-                  "updated_at": {
-                    "type": "string",
-                    "example": "2023-03-21T18:11:32.357Z"
-                  }
-                }
-              },
-              "_id": {
-                "type": "string",
-                "example": "6424915edd50adc8b28f4dd7"
-              }
-            }
-          }
+          "example": [],
+          "items": {}
         },
-        "created_at": {
+        "createdAt": {
           "type": "string",
-          "example": "2023-03-29T19:28:31.002Z"
+          "example": "2024-01-01T00:00:00.000Z"
         },
-        "updated_at": {
+        "updatedAt": {
           "type": "string",
-          "example": "2023-03-29T19:28:31.002Z"
+          "example": "2024-01-01T00:00:00.000Z"
         }
       }
+    },
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "clh3q2x0k0003qzrmn9p4c7i"
+        },
+        "userId": {
+          "type": "string",
+          "example": "clh3q2x0k0002qzrmn9p4c7h"
+        },
+        "name": {
+          "type": "string",
+          "example": "Helpy NGO"
+        },
+        "address": {
+          "type": "string",
+          "example": "Rua das Flores, 123, Recife - PE"
+        },
+        "cnpj": {
+          "type": "string",
+          "example": "12.345.678/0001-90"
+        },
+        "maxEvents": {
+          "type": "number",
+          "example": 10
+        },
+        "user": {
+          "$ref": "#/definitions/User"
+        },
+        "events": {
+          "type": "array",
+          "example": [],
+          "items": {}
+        },
+        "createdAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        },
+        "updatedAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "clh3q2x0k0004qzrmn9p4c7j"
+        },
+        "organizationId": {
+          "type": "string",
+          "example": "clh3q2x0k0003qzrmn9p4c7i"
+        },
+        "name": {
+          "type": "string",
+          "example": "Hackathon Social 2024"
+        },
+        "description": {
+          "type": "string",
+          "example": "Evento de tecnologia para impacto social"
+        },
+        "date": {
+          "type": "string",
+          "example": "2024-06-01T09:00:00.000Z"
+        },
+        "street": {
+          "type": "string",
+          "example": "Av. Boa Viagem"
+        },
+        "city": {
+          "type": "string",
+          "example": "Recife"
+        },
+        "uf": {
+          "type": "string",
+          "example": "PE"
+        },
+        "latitude": {
+          "type": "string",
+          "example": "-8.1127"
+        },
+        "longitude": {
+          "type": "string",
+          "example": "-34.8953"
+        },
+        "maxVolunteers": {
+          "type": "number",
+          "example": 50
+        },
+        "eventPic": {},
+        "requiredSkills": {
+          "type": "array",
+          "example": [],
+          "items": {}
+        },
+        "volunteers": {
+          "type": "array",
+          "example": [],
+          "items": {}
+        },
+        "createdAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        },
+        "updatedAt": {
+          "type": "string",
+          "example": "2024-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "LoginResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        },
+        "id": {
+          "type": "string",
+          "example": "clh3q2x0k0002qzrmn9p4c7h"
+        },
+        "username": {
+          "type": "string",
+          "example": "john_doe"
+        },
+        "role": {
+          "type": "string",
+          "example": "USER"
+        }
+      }
+    },
+    "LoginBody": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "example": "john_doe@mail.com"
+        },
+        "password": {
+          "type": "string",
+          "example": "secret123"
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ]
+    },
+    "CreateUserBody": {
+      "type": "object",
+      "properties": {
+        "firstname": {
+          "type": "string",
+          "example": "John"
+        },
+        "lastname": {
+          "type": "string",
+          "example": "Doe"
+        },
+        "username": {
+          "type": "string",
+          "example": "john_doe"
+        },
+        "email": {
+          "type": "string",
+          "example": "john_doe@mail.com"
+        },
+        "phone": {
+          "type": "string",
+          "example": "11999999999"
+        },
+        "password": {
+          "type": "string",
+          "example": "secret123"
+        },
+        "profilePic": {
+          "type": "string",
+          "example": "photo.jpg"
+        },
+        "skillIds": {
+          "type": "array",
+          "example": [
+            "clh3q2x0k0001qzrmn9p4c7g"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "firstname",
+        "lastname",
+        "username",
+        "email",
+        "phone",
+        "password"
+      ]
+    },
+    "UpdateUserBody": {
+      "type": "object",
+      "properties": {
+        "firstname": {
+          "type": "string",
+          "example": "John"
+        },
+        "lastname": {
+          "type": "string",
+          "example": "Doe"
+        },
+        "username": {
+          "type": "string",
+          "example": "john_doe"
+        },
+        "email": {
+          "type": "string",
+          "example": "john_doe@mail.com"
+        },
+        "phone": {
+          "type": "string",
+          "example": "11999999999"
+        },
+        "password": {
+          "type": "string",
+          "example": "newpassword123"
+        },
+        "profilePic": {
+          "type": "string",
+          "example": "photo.jpg"
+        }
+      }
+    },
+    "UpdateUserSkillsBody": {
+      "type": "object",
+      "properties": {
+        "skillIds": {
+          "type": "array",
+          "example": [
+            "clh3q2x0k0001qzrmn9p4c7g"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "skillIds"
+      ]
+    },
+    "CreateOrganizationBody": {
+      "type": "object",
+      "properties": {
+        "firstname": {
+          "type": "string",
+          "example": "Jane"
+        },
+        "lastname": {
+          "type": "string",
+          "example": "Smith"
+        },
+        "username": {
+          "type": "string",
+          "example": "helpy_ngo"
+        },
+        "email": {
+          "type": "string",
+          "example": "contact@helpyngo.org"
+        },
+        "phone": {
+          "type": "string",
+          "example": "8133334444"
+        },
+        "password": {
+          "type": "string",
+          "example": "secret123"
+        },
+        "profilePic": {
+          "type": "string",
+          "example": "photo.jpg"
+        },
+        "name": {
+          "type": "string",
+          "example": "Helpy NGO"
+        },
+        "address": {
+          "type": "string",
+          "example": "Rua das Flores, 123, Recife - PE"
+        },
+        "cnpj": {
+          "type": "string",
+          "example": "12.345.678/0001-90"
+        },
+        "maxEvents": {
+          "type": "number",
+          "example": 10
+        }
+      },
+      "required": [
+        "firstname",
+        "lastname",
+        "username",
+        "email",
+        "phone",
+        "password",
+        "name",
+        "address",
+        "cnpj",
+        "maxEvents"
+      ]
+    },
+    "UpdateOrganizationBody": {
+      "type": "object",
+      "properties": {
+        "firstname": {
+          "type": "string",
+          "example": "Jane"
+        },
+        "lastname": {
+          "type": "string",
+          "example": "Smith"
+        },
+        "username": {
+          "type": "string",
+          "example": "helpy_ngo"
+        },
+        "email": {
+          "type": "string",
+          "example": "contact@helpyngo.org"
+        },
+        "phone": {
+          "type": "string",
+          "example": "8133334444"
+        },
+        "name": {
+          "type": "string",
+          "example": "Helpy NGO"
+        },
+        "address": {
+          "type": "string",
+          "example": "Rua das Flores, 123, Recife - PE"
+        },
+        "cnpj": {
+          "type": "string",
+          "example": "12.345.678/0001-90"
+        },
+        "maxEvents": {
+          "type": "number",
+          "example": 10
+        }
+      }
+    },
+    "CreateEventBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Hackathon Social 2024"
+        },
+        "description": {
+          "type": "string",
+          "example": "Evento de tecnologia para impacto social"
+        },
+        "date": {
+          "type": "string",
+          "example": "2024-06-01T09:00:00.000Z"
+        },
+        "street": {
+          "type": "string",
+          "example": "Av. Boa Viagem"
+        },
+        "city": {
+          "type": "string",
+          "example": "Recife"
+        },
+        "uf": {
+          "type": "string",
+          "example": "PE"
+        },
+        "latitude": {
+          "type": "string",
+          "example": "-8.1127"
+        },
+        "longitude": {
+          "type": "string",
+          "example": "-34.8953"
+        },
+        "maxVolunteers": {
+          "type": "number",
+          "example": 50
+        },
+        "skillIds": {
+          "type": "array",
+          "example": [
+            "clh3q2x0k0001qzrmn9p4c7g"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "date",
+        "street",
+        "city",
+        "uf",
+        "latitude",
+        "longitude",
+        "maxVolunteers"
+      ]
+    },
+    "UpdateEventBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Hackathon Social 2024"
+        },
+        "description": {
+          "type": "string",
+          "example": "Evento de tecnologia para impacto social"
+        },
+        "date": {
+          "type": "string",
+          "example": "2024-06-01T09:00:00.000Z"
+        },
+        "street": {
+          "type": "string",
+          "example": "Av. Boa Viagem"
+        },
+        "city": {
+          "type": "string",
+          "example": "Recife"
+        },
+        "uf": {
+          "type": "string",
+          "example": "PE"
+        },
+        "latitude": {
+          "type": "string",
+          "example": "-8.1127"
+        },
+        "longitude": {
+          "type": "string",
+          "example": "-34.8953"
+        },
+        "maxVolunteers": {
+          "type": "number",
+          "example": 50
+        },
+        "skillIds": {
+          "type": "array",
+          "example": [
+            "clh3q2x0k0001qzrmn9p4c7g"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CreateSkillBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Desenvolvimento React"
+        },
+        "categoryId": {
+          "type": "string",
+          "example": "clh3q2x0k0000qzrmn9p4c7f"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "UpdateSkillBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Desenvolvimento React"
+        },
+        "categoryId": {
+          "type": "string",
+          "example": "clh3q2x0k0000qzrmn9p4c7f"
+        }
+      }
+    },
+    "CreateCategoryBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Programação"
+        },
+        "description": {
+          "type": "string",
+          "example": "Habilidades de desenvolvimento de software"
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "UpdateCategoryBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Programação"
+        },
+        "description": {
+          "type": "string",
+          "example": "Habilidades de desenvolvimento de software"
+        }
+      }
+    },
+    "CreateAdminBody": {
+      "type": "object",
+      "properties": {
+        "firstname": {
+          "type": "string",
+          "example": "Admin"
+        },
+        "lastname": {
+          "type": "string",
+          "example": "Helpy"
+        },
+        "username": {
+          "type": "string",
+          "example": "admin_helpy"
+        },
+        "email": {
+          "type": "string",
+          "example": "admin@helpy.com"
+        },
+        "phone": {
+          "type": "string",
+          "example": "11999999999"
+        },
+        "password": {
+          "type": "string",
+          "example": "secret123"
+        },
+        "profilePic": {
+          "type": "string",
+          "example": "photo.jpg"
+        }
+      },
+      "required": [
+        "firstname",
+        "lastname",
+        "username",
+        "email",
+        "phone",
+        "password"
+      ]
+    },
+    "UpdateAdminBody": {
+      "type": "object",
+      "properties": {
+        "firstname": {
+          "type": "string",
+          "example": "Admin"
+        },
+        "lastname": {
+          "type": "string",
+          "example": "Helpy"
+        },
+        "username": {
+          "type": "string",
+          "example": "admin_helpy"
+        },
+        "email": {
+          "type": "string",
+          "example": "admin@helpy.com"
+        },
+        "phone": {
+          "type": "string",
+          "example": "11999999999"
+        },
+        "password": {
+          "type": "string",
+          "example": "newpassword123"
+        },
+        "profilePic": {
+          "type": "string",
+          "example": "photo.jpg"
+        }
+      }
+    },
+    "SendResetEmailBody": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "example": "john_doe@mail.com"
+        }
+      },
+      "required": [
+        "email"
+      ]
+    },
+    "ResetPasswordBody": {
+      "type": "object",
+      "properties": {
+        "password": {
+          "type": "string",
+          "example": "newpassword123"
+        }
+      },
+      "required": [
+        "password"
+      ]
     }
   },
   "security": [
